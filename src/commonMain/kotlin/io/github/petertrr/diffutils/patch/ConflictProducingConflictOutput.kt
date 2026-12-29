@@ -20,15 +20,16 @@ package io.github.petertrr.diffutils.patch
 
 public class ConflictProducingConflictOutput : ConflictOutput<String> {
     override fun processConflict(verifyChunk: VerifyChunk, delta: Delta<String>, result: MutableList<String>) {
-        if (result.size <= delta.source.position) {
-            throw UnsupportedOperationException("Not supported yet")
-        }
-
         if (verifyChunk != VerifyChunk.OK) {
+            val position = delta.source.position
+            if (position !in result.indices) {
+                throw UnsupportedOperationException("Not supported yet")
+            }
+
             val orgData = ArrayList<String>()
 
-            repeat(delta.source.size()) {
-                orgData.add(result.removeAt(delta.source.position))
+            repeat(minOf(delta.source.size(), result.size - position)) {
+                orgData.add(result.removeAt(position))
             }
 
             orgData.add(0, "<<<<<< HEAD")
@@ -36,7 +37,7 @@ public class ConflictProducingConflictOutput : ConflictOutput<String> {
             orgData.addAll(delta.source.lines)
             orgData.add(">>>>>>> PATCH")
 
-            result.addAll(delta.source.position, orgData)
+            result.addAll(position, orgData)
         }
     }
 }

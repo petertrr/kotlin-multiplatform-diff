@@ -41,6 +41,27 @@ class PatchWithMyersDiffTest {
     }
 
     @Test
+    fun testPatch_DeleteLastLineWithConflictOutput() {
+        val original = listOf("a", "b")
+        val revised = listOf("a")
+        val patch = diff(original, revised)
+        patch.withConflictOutput(ConflictProducingConflictOutput())
+
+        assertEquals(revised, patch.applyTo(original))
+    }
+
+    @Test
+    fun testPatch_ConflictWithTruncatedTarget() {
+        val patch = diff(listOf("a", "b", "c"), listOf("a"))
+        patch.withConflictOutput(ConflictProducingConflictOutput())
+
+        assertEquals(
+            listOf("a", "<<<<<< HEAD", "b", "======", "b", "c", ">>>>>>> PATCH"),
+            patch.applyTo(listOf("a", "b"))
+        )
+    }
+
+    @Test
     fun testPatch_Change() {
         val changeTestFrom = listOf("aaa", "bbb", "ccc", "ddd")
         val changeTestTo = listOf("aaa", "bxb", "cxc", "ddd")
