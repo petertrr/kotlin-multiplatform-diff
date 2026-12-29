@@ -20,6 +20,7 @@ package io.github.petertrr.diffutils.patch
 
 import io.github.petertrr.diffutils.patch.VerifyChunk.CONTENT_DOES_NOT_MATCH_TARGET
 import io.github.petertrr.diffutils.patch.VerifyChunk.OK
+import io.github.petertrr.diffutils.patch.VerifyChunk.POSITION_OUT_OF_TARGET
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,6 +32,17 @@ class ChunkTest {
         // Normal check
         assertEquals(OK, chunk.verifyChunk("prefix test suffix".toChars()))
         assertEquals(CONTENT_DOES_NOT_MATCH_TARGET, chunk.verifyChunk("prefix  es  suffix".toChars()))
+    }
+
+    @Test
+    fun verifyChunkAtTargetBoundaries() {
+        val target = listOf("a", "b")
+
+        assertEquals(OK, Chunk(1, listOf("b")).verifyChunk(target))
+        assertEquals(OK, Chunk<String>(2, emptyList()).verifyChunk(target))
+        assertEquals(POSITION_OUT_OF_TARGET, Chunk(1, listOf("b", "c")).verifyChunk(target))
+        assertEquals(POSITION_OUT_OF_TARGET, Chunk(2, listOf("c")).verifyChunk(target))
+        assertEquals(POSITION_OUT_OF_TARGET, Chunk(-1, listOf("a")).verifyChunk(target))
     }
 
     private fun String.toChars(): List<Char> =

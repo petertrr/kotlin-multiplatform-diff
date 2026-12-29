@@ -43,9 +43,7 @@ public data class Chunk<T>(
      * @param target The sequence to verify against
      */
     public fun verifyChunk(target: List<T>): VerifyChunk {
-        val targetSize = target.size
-
-        if (position > targetSize || last() > targetSize) {
+        if (position < 0 || position > target.size - size()) {
             return VerifyChunk.POSITION_OUT_OF_TARGET
         }
 
